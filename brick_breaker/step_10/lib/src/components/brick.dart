@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +12,7 @@ import '../brick_breaker.dart';
 import '../config.dart';
 import 'ball.dart';
 import 'bat.dart';
+import 'power_up.dart';
 
 class Brick extends RectangleComponent
     with CollisionCallbacks, HasGameReference<BrickBreaker> {
@@ -29,6 +32,22 @@ class Brick extends RectangleComponent
     PositionComponent other,
   ) {
     super.onCollisionStart(intersectionPoints, other);
+    
+    // 30% de probabilidad de generar un power-up
+    if (math.Random().nextDouble() < 0.3) {
+      final powerUpTypes = PowerUpType.values;
+      final randomType = powerUpTypes[
+        math.Random().nextInt(powerUpTypes.length)
+      ];
+      
+      game.world.add(
+        PowerUp(
+          position: position,
+          powerUpType: randomType,
+        ),
+      );
+    }
+    
     removeFromParent();
     game.score.value++;
 
